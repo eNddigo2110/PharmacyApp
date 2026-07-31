@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Confirmation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+        .success-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .success-title {
+            color: #2e7d32;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .success-message {
+            color: #558b2f;
+            font-size: 14px;
+        }
+        .details-box {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+        .detail-value {
+            color: #4caf50;
+            font-weight: 600;
+        }
+        .next-steps {
+            background-color: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .next-steps h3 {
+            color: #0d47a1;
+            margin-bottom: 15px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .steps-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .steps-list li {
+            padding: 10px 0 10px 30px;
+            color: #333;
+            font-size: 13px;
+            position: relative;
+            line-height: 1.6;
+            border-bottom: 1px solid #bbdefb;
+        }
+        .steps-list li:last-child {
+            border-bottom: none;
+        }
+        .steps-list li:before {
+            content: counter(step);
+            counter-increment: step;
+            position: absolute;
+            left: 0;
+            background-color: #1976d2;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .button-group {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 10px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background-color: #4caf50;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2e7d32;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        }
+        .btn-secondary {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background-color: #d0d0d0;
+        }
+        .security-info {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+        }
+        .security-info strong {
+            color: #e65100;
+        }
+        .footer {
+            background-color: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            color: #999;
+        }
+        .footer a {
+            color: #4caf50;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Welcome to the Pharmacy System!</h1>
+            <p>Your account has been successfully created</p>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <div class="greeting">
+                <p>Hello <strong th:text="${userName}">User Name</strong>,</p>
+                <p>Thank you for registering with our pharmacy management system. Your account is now active and ready to use.</p>
+            </div>
+
+            <!-- Success Box -->
+            <div class="success-box">
+                <div class="success-icon">✅</div>
+                <div class="success-title">Registration Complete</div>
+                <div class="success-message">Your account has been created successfully</div>
+            </div>
+
+            <!-- Account Details -->
+            <div class="details-box">
+                <div class="detail-row">
+                    <span class="detail-label">Registered Email:</span>
+                    <span class="detail-value" th:text="${userEmail}">user@pharmacy.com</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Registration Date:</span>
+                    <span class="detail-value" th:text="${registrationDate}">Jan 15, 2024</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Account Status:</span>
+                    <span class="detail-value" th:text="${accountStatus}">ACTIVE</span>
+                </div>
+            </div>
+
+            <!-- Next Steps -->
+            <div class="next-steps">
+                <h3>📝 Next Steps</h3>
+                <ol class="steps-list" style="--step: 0">
+                    <li>Log in with your email and password</li>
+                    <li>Complete your profile information</li>
+                    <li>Verify your contact details</li>
+                    <li>Explore the pharmacy dashboard</li>
+                    <li>Set up your preferences</li>
+                </ol>
+            </div>
+
+            <!-- Action Button -->
+            <div class="button-group">
+                <a th:href="${dashboardUrl}" class="btn btn-primary">Go to Dashboard</a>
+                <a href="tel:+1-800-PHARMACY" class="btn btn-secondary">Contact Support</a>
+            </div>
+
+            <!-- Quick Features -->
+            <div style="background-color: #f1f8e9; border-left: 4px solid #8bc34a; padding: 20px; margin: 20px 0; border-radius: 4px;">
+                <h4 style="color: #558b2f; margin-bottom: 12px;">🚀 Quick Features</h4>
+                <ul style="list-style-position: inside; margin: 0; color: #333; font-size: 13px;">
+                    <li style="margin-bottom: 6px;">Orders & inventory management</li>
+                    <li style="margin-bottom: 6px;">Real-time stock alerts</li>
+                    <li style="margin-bottom: 6px;">Supplier integration</li>
+                    <li>WebSocket notifications</li>
+                </ul>
+            </div>
+
+            <!-- Security Info -->
+            <div class="security-info">
+                <strong>🔒 Security Tip:</strong> Never share your password with anyone. Our support team will never ask for your password via email or phone. If you receive suspicious requests, please report them immediately.
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>This is a service email from your pharmacy management system.</p>
+            <p th:text="'© ' + ${currentYear} + ' Pharmacy Management System. All rights reserved.'" style="margin: 10px 0;">© 2024 Pharmacy Management System. All rights reserved.</p>
+            <p>
+                <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}">support@pharmacy.com</a> | 
+                <a th:href="${supportPhone}">Call Support</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

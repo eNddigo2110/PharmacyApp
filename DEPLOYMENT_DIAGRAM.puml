@@ -1,0 +1,46 @@
+@startuml
+!theme plain
+title Диаграмма развертывания веб-приложения для аптеки
+
+skinparam componentStyle rectangle
+skinparam linetype ortho
+
+node "Рабочее место пользователя" as client {
+  artifact "Web Browser" as browser
+  component "React SPA\nVite frontend" as frontend
+  browser -- frontend
+}
+
+node "Сервер приложений" as app_server {
+  artifact "Spring Boot Application\npharmacy-backend.jar" as backend
+  component "REST API\n/v1/**" as rest
+  component "WebSocket/STOMP\n/ws" as ws
+  component "Scheduler\nAutoReorder / Expiry checks" as scheduler
+  component "Security Layer\nJWT + RBAC" as security
+
+  backend -- rest
+  backend -- ws
+  backend -- scheduler
+  backend -- security
+}
+
+database "PostgreSQL Database" as db {
+  artifact "Schema:\nusers, drugs, pharmacies,\npharmacy_inventory, orders,\norder_items, suppliers,\nreorder_points, supplier_orders,\nnotifications, audit_logs" as schema
+}
+
+node "Mail Infrastructure" as mail_node {
+  artifact "SMTP Server" as smtp
+}
+
+cloud "External OAuth Providers" as oauth {
+  artifact "Google OAuth2" as google
+  artifact "GitHub OAuth2" as github
+}
+
+client --> app_server : HTTPS\nREST / WebSocket
+app_server --> db : JDBC / JPA / Flyway
+app_server --> smtp : SMTP
+app_server --> google : OAuth2 / Token exchange
+app_server --> github : OAuth2 / Token exchange
+
+@enduml

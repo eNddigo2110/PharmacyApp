@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-Content \"C:\\\\Projects\\\\Ris  Kyrs\\\\pharmacy-backend\\\\pom.xml\")",
+      "Bash(Select-String -Pattern \"<artifactId>|<packaging>|<spring.boot.version>|<java.version>\")",
+      "Bash(Get-Content \"C:\\\\Projects\\\\Ris  Kyrs\\\\pharmacy-frontend\\\\package.json\")",
+      "Bash(Select-Object FullName)",
+      "Bash(ls \"C:\\\\Projects\\\\Ris  Kyrs\\\\pharmacy-frontend\\\\src\" -Recurse -Filter \"*.test.*\" 2>/dev/null | Select-Object FullName | head -20)",
+      "PowerShell(Get-ChildItem \"C:\\\\Projects\\\\Ris  Kyrs\\\\pharmacy-frontend\\\\src\" -Recurse | Where-Object { $_.Name -match \"test|spec\" } | Select-Object FullName)",
+      "PowerShell(head -30)"
+    ]
+  }
+}

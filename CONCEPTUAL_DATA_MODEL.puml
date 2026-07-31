@@ -1,0 +1,138 @@
+@startuml
+!theme plain
+title Концептуальная модель данных аптечной информационной системы
+
+hide methods
+hide stereotypes
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor White
+  ArrowColor #4C6A92
+  BorderColor #4C6A92
+}
+
+entity "Пользователь" as User {
+  id
+  email
+  firstname
+  lastname
+  role
+  status
+}
+
+entity "OAuth-аккаунт" as OAuthAccount {
+  provider
+  providerUserId
+}
+
+entity "Аптека" as Pharmacy {
+  id
+  name
+  address
+  city
+  phone
+  email
+}
+
+entity "Категория лекарства" as DrugCategory {
+  id
+  name
+  description
+}
+
+entity "Поставщик" as Supplier {
+  id
+  name
+  contactEmail
+  phone
+  apiEndpoint
+}
+
+entity "Лекарственное средство" as Drug {
+  id
+  name
+  description
+  dosage
+  manufacturer
+  price
+  expiryDate
+  active
+}
+
+entity "Складской остаток" as Inventory {
+  quantity
+  minThreshold
+  maxThreshold
+  lastUpdated
+}
+
+entity "Заказ покупателя" as Order {
+  id
+  orderDate
+  status
+  totalPrice
+  notes
+}
+
+entity "Позиция заказа" as OrderItem {
+  quantity
+  unitPrice
+  totalPrice
+}
+
+entity "Точка автодозаказа" as ReorderPoint {
+  reorderQuantity
+  preferredOrderQuantity
+  leadTimeDays
+  isActive
+}
+
+entity "Заказ поставщику" as SupplierOrder {
+  id
+  orderType
+  status
+  quantity
+  totalPrice
+  orderDate
+  expectedDeliveryDate
+  actualDeliveryDate
+}
+
+entity "Уведомление" as Notification {
+  messageType
+  severity
+  content
+  readStatus
+}
+
+entity "Журнал аудита" as AuditLog {
+  action
+  entityType
+  entityId
+  ipAddress
+  timestamp
+}
+
+User ||--o{ Order : оформляет
+Order ||--|{ OrderItem : содержит
+OrderItem }o--|| Drug : описывает
+
+Pharmacy ||--o{ Inventory : хранит
+Drug ||--o{ Inventory : учитывается_в
+
+DrugCategory ||--o{ Drug : классифицирует
+Supplier ||--o{ Drug : поставляет
+
+Pharmacy ||--o{ ReorderPoint : настраивает
+Drug ||--o{ ReorderPoint : контролируется
+Supplier ||--o{ ReorderPoint : используется
+
+Supplier ||--o{ SupplierOrder : получает
+Pharmacy ||--o{ SupplierOrder : инициирует
+Drug ||--o{ SupplierOrder : закупается
+
+User ||--o{ Notification : получает
+User ||--o{ AuditLog : инициирует_действия
+User ||--o{ OAuthAccount : связывает
+
+@enduml

@@ -1,0 +1,218 @@
+@startuml
+!theme plain
+title Логическая модель базы данных аптечной информационной системы
+
+hide methods
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor White
+  BorderColor #3F5F8A
+  ArrowColor #3F5F8A
+}
+
+entity "users" as users {
+  * id : BIGINT
+  --
+  email : VARCHAR(255)
+  firstname : VARCHAR(100)
+  lastname : VARCHAR(100)
+  password_hash : VARCHAR(255)
+  role : ENUM(UserRole)
+  status : ENUM(UserStatus)
+  last_login : TIMESTAMP
+  approved_at : TIMESTAMP
+  active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "oauth_accounts" as oauth_accounts {
+  * id : BIGINT
+  --
+  user_id : BIGINT <<FK>>
+  provider : ENUM(OAuthProvider)
+  provider_user_id : VARCHAR
+  created_at : TIMESTAMP
+}
+
+entity "pharmacies" as pharmacies {
+  * id : BIGINT
+  --
+  name : VARCHAR(255)
+  address : VARCHAR(500)
+  city : VARCHAR(100)
+  phone : VARCHAR(20)
+  email : VARCHAR(255)
+  latitude : DOUBLE
+  longitude : DOUBLE
+  active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "drug_categories" as drug_categories {
+  * id : BIGINT
+  --
+  name : VARCHAR(255)
+  description : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "suppliers" as suppliers {
+  * id : BIGINT
+  --
+  name : VARCHAR(255)
+  contact_email : VARCHAR(255)
+  phone : VARCHAR(20)
+  api_endpoint : VARCHAR(500)
+  api_key : VARCHAR(500)
+  active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "drugs" as drugs {
+  * id : BIGINT
+  --
+  category_id : BIGINT <<FK>>
+  supplier_id : BIGINT <<FK>>
+  name : VARCHAR(255)
+  description : TEXT
+  price : DECIMAL(10,2)
+  dosage : VARCHAR(100)
+  manufacturer : VARCHAR(255)
+  expiry_date : DATE
+  active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "pharmacy_inventory" as pharmacy_inventory {
+  * id : BIGINT
+  --
+  pharmacy_id : BIGINT <<FK>>
+  drug_id : BIGINT <<FK>>
+  quantity : INTEGER
+  min_threshold : INTEGER
+  max_threshold : INTEGER
+  last_updated : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+entity "orders" as orders {
+  * id : BIGINT
+  --
+  user_id : BIGINT <<FK>>
+  order_date : TIMESTAMP
+  status : ENUM(OrderStatus)
+  total_price : DECIMAL(12,2)
+  notes : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "order_items" as order_items {
+  * id : BIGINT
+  --
+  order_id : BIGINT <<FK>>
+  drug_id : BIGINT <<FK>>
+  quantity : INTEGER
+  unit_price : DECIMAL(10,2)
+  total_price : DECIMAL(12,2)
+  created_at : TIMESTAMP
+}
+
+entity "notifications" as notifications {
+  * id : BIGINT
+  --
+  source_user_id : BIGINT
+  target_user_id : BIGINT
+  drug_id : BIGINT
+  pharmacy_id : BIGINT
+  order_id : BIGINT
+  message_type : VARCHAR(50)
+  content : TEXT
+  severity : VARCHAR(20)
+  read_status : BOOLEAN
+  metadata : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  read_at : TIMESTAMP
+}
+
+entity "audit_logs" as audit_logs {
+  * id : BIGINT
+  --
+  user_id : BIGINT
+  action : VARCHAR(100)
+  entity_type : VARCHAR(100)
+  entity_id : BIGINT
+  details : TEXT
+  ip_address : VARCHAR(45)
+  timestamp : TIMESTAMP
+}
+
+entity "reorder_points" as reorder_points {
+  * id : BIGINT
+  --
+  pharmacy_id : BIGINT <<FK>>
+  drug_id : BIGINT <<FK>>
+  supplier_id : BIGINT <<FK>>
+  reorder_quantity : INTEGER
+  preferred_order_quantity : INTEGER
+  lead_time_days : INTEGER
+  is_active : BOOLEAN
+  last_auto_order_date : TIMESTAMP
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "supplier_orders" as supplier_orders {
+  * id : BIGINT
+  --
+  supplier_id : BIGINT <<FK>>
+  pharmacy_id : BIGINT <<FK>>
+  drug_id : BIGINT <<FK>>
+  quantity : INTEGER
+  unit_price : DECIMAL(10,2)
+  total_price : DECIMAL(12,2)
+  order_date : TIMESTAMP
+  expected_delivery_date : TIMESTAMP
+  actual_delivery_date : TIMESTAMP
+  status : ENUM(SupplierOrderStatus)
+  order_type : ENUM(OrderType)
+  notes : TEXT
+  tracking_number : VARCHAR(255)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+users ||--o{ orders
+orders ||--|{ order_items
+drugs ||--o{ order_items
+
+drug_categories ||--o{ drugs
+suppliers ||--o{ drugs
+
+pharmacies ||--o{ pharmacy_inventory
+drugs ||--o{ pharmacy_inventory
+
+users ||--o{ notifications : target_user_id
+orders ||--o{ notifications
+drugs ||--o{ notifications
+pharmacies ||--o{ notifications
+
+users ||--o{ audit_logs
+
+pharmacies ||--o{ reorder_points
+drugs ||--o{ reorder_points
+suppliers ||--o{ reorder_points
+
+suppliers ||--o{ supplier_orders
+pharmacies ||--o{ supplier_orders
+drugs ||--o{ supplier_orders
+
+users ||--o{ oauth_accounts
+
+@enduml

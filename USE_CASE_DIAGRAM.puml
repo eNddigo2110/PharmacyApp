@@ -1,0 +1,117 @@
+@startuml
+left to right direction
+!theme plain
+scale 0.85
+title Диаграмма вариантов использования аптечной информационной системы
+
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle stickman
+skinparam linetype polyline
+skinparam nodesep 12
+skinparam ranksep 20
+skinparam usecase {
+  BackgroundColor White
+  BorderColor #4C6A92
+}
+
+actor "Клиент" as Customer
+actor "Фармацевт" as Pharmacist
+actor "Менеджер склада" as WarehouseManager
+actor "Администратор" as Admin
+actor "Система /\nScheduler" as Scheduler
+
+usecase "Аутентификация\nпользователя" as UCAuth
+usecase "Просмотр\nкаталога" as UCCatalog
+usecase "Поиск и\nфильтрация\nлекарств" as UCSearch
+usecase "Отслеживание\nтоваров\n(наличия)" as UCStock
+usecase "Просмотр истории\nзаказов" as UCOrderHistory
+usecase "Управление\nзаказами" as UCOrderMgmt
+
+usecase "Управление\nинвентарем" as UCInventoryMgmt
+usecase "Управление\nпоставщиками" as UCSuppliers
+usecase "Автоматическое\nпереупорядочение" as UCAutoReorder
+usecase "Уведомления об\nистечении лекарств" as UCExpiry
+usecase "Отчеты\nинвентаря" as UCInventoryReports
+usecase "Аналитика\nпродаж" as UCSalesAnalytics
+usecase "Управление\nпользователями" as UCUsers
+usecase "Аудит и\nлогирование" as UCAudit
+
+usecase "Вход через\nGoogle OAuth" as UCGoogle
+usecase "Вход через\nGitHub OAuth" as UCGitHub
+
+' размещаем актёров по сторонам
+Customer -[hidden]right- UCAuth
+Pharmacist -[hidden]right- UCStock
+UCAudit -[hidden]right- WarehouseManager
+UCUsers -[hidden]right- Admin
+UCExpiry -[hidden]right- Scheduler
+
+Customer -[hidden]down- Pharmacist
+WarehouseManager -[hidden]down- Admin
+Admin -[hidden]down- Scheduler
+
+' левая группа пользователей
+Customer -- UCAuth
+Customer -- UCCatalog
+Customer -- UCSearch
+Customer -- UCStock
+Customer -- UCOrderHistory
+Customer -- UCOrderMgmt
+
+Pharmacist -- UCAuth
+Pharmacist -- UCCatalog
+Pharmacist -- UCSearch
+Pharmacist -- UCStock
+Pharmacist -- UCOrderHistory
+Pharmacist -- UCOrderMgmt
+Pharmacist -- UCInventoryReports
+Pharmacist -- UCSalesAnalytics
+
+' правая группа пользователей
+WarehouseManager -- UCAuth
+WarehouseManager -- UCStock
+WarehouseManager -- UCInventoryMgmt
+WarehouseManager -- UCSuppliers
+WarehouseManager -- UCAutoReorder
+
+Admin -- UCAuth
+Admin -- UCCatalog
+Admin -- UCSearch
+Admin -- UCStock
+Admin -- UCOrderHistory
+Admin -- UCOrderMgmt
+Admin -- UCInventoryMgmt
+Admin -- UCSuppliers
+Admin -- UCAutoReorder
+Admin -- UCExpiry
+Admin -- UCInventoryReports
+Admin -- UCSalesAnalytics
+Admin -- UCUsers
+Admin -- UCAudit
+
+Scheduler -- UCAutoReorder
+Scheduler -- UCExpiry
+
+UCGoogle ..> UCAuth : <<extend>>
+UCGitHub ..> UCAuth : <<extend>>
+UCOrderMgmt ..> UCStock : <<include>>
+
+' скрытые связи для более стабильной раскладки
+UCCatalog -[hidden]down- UCSearch
+UCSearch -[hidden]down- UCStock
+UCStock -[hidden]down- UCOrderHistory
+UCOrderHistory -[hidden]down- UCOrderMgmt
+UCInventoryMgmt -[hidden]down- UCSuppliers
+UCSuppliers -[hidden]down- UCAutoReorder
+UCAutoReorder -[hidden]down- UCExpiry
+UCExpiry -[hidden]down- UCInventoryReports
+UCInventoryReports -[hidden]down- UCSalesAnalytics
+UCSalesAnalytics -[hidden]down- UCUsers
+UCUsers -[hidden]down- UCAudit
+UCAuth -[hidden]down- UCGoogle
+UCGoogle -[hidden]down- UCGitHub
+UCOrderMgmt -[hidden]right- UCInventoryMgmt
+UCAudit -[hidden]right- UCGoogle
+
+@enduml

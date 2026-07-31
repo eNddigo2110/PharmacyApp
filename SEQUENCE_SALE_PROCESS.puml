@@ -1,0 +1,64 @@
+@startuml
+!theme plain
+title Диаграмма последовательности сценария "Оформление продажи лекарственных средств"
+
+actor "Клиент" as Customer
+participant "Web UI\n(React)" as UI
+participant "OrderController" as OrderController
+participant "OrderService" as OrderService
+database "UserRepository" as UserRepository
+database "DrugRepository" as DrugRepository
+database "InventoryRepository" as InventoryRepository
+database "OrderRepository" as OrderRepository
+database "OrderItemRepository" as OrderItemRepository
+
+Customer -> UI : Выбирает лекарства и подтверждает заказ
+UI -> OrderController : POST /v1/orders/{userId}\nCreateOrderRequest
+OrderController -> OrderService : createOrder(userId, request)
+
+OrderService -> UserRepository : findById(userId)
+UserRepository --> OrderService : User
+
+loop Для каждой позиции заказа
+  OrderService -> DrugRepository : findById(drugId)
+  DrugRepository --> OrderService : Drug
+
+  OrderService -> InventoryRepository : findByDrug(drug)
+  InventoryRepository --> OrderService : Список остатков
+
+  alt Запрошенное количество > доступного остатка
+    OrderService --> OrderController : IllegalArgumentException
+    OrderController --> UI : 400 Bad Request
+    UI --> Customer : Сообщение "Недостаточно товара"
+  else Остатков достаточно
+    OrderService -> OrderService : validateStockAvailability()
+  end
+end
+
+OrderService -> OrderRepository : save(Order[status=PENDING,total=0])
+OrderRepository --> OrderService : savedOrder
+
+loop Для каждой позиции заказа
+  OrderService -> DrugRepository : findById(drugId)
+  DrugRepository --> OrderService : Drug
+
+  OrderService -> OrderItemRepository : save(OrderItem)
+  OrderItemRepository --> OrderService : savedItem
+
+  OrderService -> InventoryRepository : findByDrug(drug)
+  InventoryRepository --> OrderService : inventories
+
+  loop Списание остатков по аптекам
+    OrderService -> InventoryRepository : save(updated Inventory)
+    InventoryRepository --> OrderService : updated Inventory
+  end
+end
+
+OrderService -> OrderRepository : save(Order[totalPrice=calculated])
+OrderRepository --> OrderService : updatedOrder
+
+OrderService --> OrderController : OrderDTO
+OrderController --> UI : 201 Created + ApiResponse<OrderDTO>
+UI --> Customer : Подтверждение оформления продажи
+
+@enduml

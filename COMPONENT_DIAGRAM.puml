@@ -1,0 +1,106 @@
+@startuml
+!theme plain
+title Диаграмма компонентов аптечной информационной системы
+
+skinparam componentStyle rectangle
+skinparam linetype ortho
+
+package "Frontend (React)" {
+  [Pages UI] as ui_pages
+  [Auth Store] as auth_store
+  [API Services] as api_services
+  [WebSocket Client] as ws_client
+  [Notification Center] as notif_ui
+}
+
+package "Backend API (Spring Boot)" {
+  [Auth Controller] as auth_controller
+  [Drug Controller] as drug_controller
+  [Inventory Controller] as inventory_controller
+  [Order Controller] as order_controller
+  [Supplier Controller] as supplier_controller
+  [Analytics Controller] as analytics_controller
+  [Notification Controller] as notification_controller
+
+  [Security Module\nJWT + RBAC] as security_module
+  [Drug Service] as drug_service
+  [Inventory Service] as inventory_service
+  [Order Service] as order_service
+  [Supplier Service] as supplier_service
+  [Analytics Service] as analytics_service
+  [Notification Service] as notification_service
+  [OAuth2 User Service] as oauth_service
+  [AutoReorder Scheduler] as scheduler
+}
+
+package "Persistence Layer" {
+  [Drug Repository] as drug_repo
+  [Inventory Repository] as inventory_repo
+  [Order Repository] as order_repo
+  [OrderItem Repository] as order_item_repo
+  [Supplier Repository] as supplier_repo
+  [User Repository] as user_repo
+  [Notification Repository] as notification_repo
+  [Pharmacy Repository] as pharmacy_repo
+}
+
+database "PostgreSQL" as postgres
+cloud "Google / GitHub OAuth" as oauth_cloud
+cloud "SMTP Server" as smtp
+
+ui_pages --> auth_store
+ui_pages --> api_services
+ui_pages --> ws_client
+ws_client --> notif_ui
+
+api_services --> security_module
+api_services --> auth_controller
+api_services --> drug_controller
+api_services --> inventory_controller
+api_services --> order_controller
+api_services --> supplier_controller
+api_services --> analytics_controller
+api_services --> notification_controller
+
+auth_controller --> oauth_service
+drug_controller --> drug_service
+inventory_controller --> inventory_service
+order_controller --> order_service
+supplier_controller --> supplier_service
+analytics_controller --> analytics_service
+notification_controller --> notification_service
+
+security_module --> user_repo
+oauth_service --> user_repo
+oauth_service --> oauth_cloud
+
+drug_service --> drug_repo
+inventory_service --> inventory_repo
+inventory_service --> pharmacy_repo
+inventory_service --> drug_repo
+order_service --> order_repo
+order_service --> order_item_repo
+order_service --> user_repo
+order_service --> drug_repo
+order_service --> inventory_repo
+supplier_service --> supplier_repo
+analytics_service --> order_repo
+analytics_service --> inventory_repo
+analytics_service --> drug_repo
+notification_service --> notification_repo
+notification_service --> smtp
+
+scheduler --> inventory_service
+scheduler --> notification_service
+scheduler --> pharmacy_repo
+
+drug_repo --> postgres
+inventory_repo --> postgres
+order_repo --> postgres
+order_item_repo --> postgres
+supplier_repo --> postgres
+user_repo --> postgres
+notification_repo --> postgres
+pharmacy_repo --> postgres
+
+@enduml

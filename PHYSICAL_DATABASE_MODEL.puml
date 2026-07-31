@@ -1,0 +1,255 @@
+@startuml
+!theme plain
+title Физическая модель базы данных аптечной информационной системы
+
+hide methods
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor White
+  BorderColor #2F4F6F
+  ArrowColor #2F4F6F
+}
+
+entity "users" as users {
+  * id : BIGSERIAL <<PK>>
+  --
+  email : VARCHAR(255) <<UNIQUE, NOT NULL>>
+  firstname : VARCHAR(100) <<NOT NULL>>
+  lastname : VARCHAR(100) <<NOT NULL>>
+  password_hash : VARCHAR(255) <<NOT NULL>>
+  role : VARCHAR(50) <<NOT NULL>>
+  status : VARCHAR(50) <<NOT NULL, DEFAULT 'APPROVED'>>
+  created_at : TIMESTAMP <<NOT NULL>>
+  updated_at : TIMESTAMP <<NOT NULL>>
+  last_login : TIMESTAMP
+  approved_at : TIMESTAMP
+  active : BOOLEAN <<NOT NULL, DEFAULT TRUE>>
+  --
+  idx_users_email(email)
+  idx_users_role(role)
+  idx_users_status(status)
+}
+
+entity "drug_categories" as drug_categories {
+  * id : BIGSERIAL <<PK>>
+  --
+  name : VARCHAR(255) <<UNIQUE, NOT NULL>>
+  description : TEXT
+  created_at : TIMESTAMP <<NOT NULL>>
+  updated_at : TIMESTAMP <<NOT NULL>>
+}
+
+entity "suppliers" as suppliers {
+  * id : BIGSERIAL <<PK>>
+  --
+  name : VARCHAR(255) <<UNIQUE, NOT NULL>>
+  contact_email : VARCHAR(255) <<NOT NULL>>
+  phone : VARCHAR(20)
+  api_endpoint : VARCHAR(500)
+  api_key : VARCHAR(500)
+  created_at : TIMESTAMP <<NOT NULL>>
+  updated_at : TIMESTAMP <<NOT NULL>>
+  active : BOOLEAN <<NOT NULL, DEFAULT TRUE>>
+}
+
+entity "drugs" as drugs {
+  * id : BIGSERIAL <<PK>>
+  --
+  name : VARCHAR(255) <<UNIQUE, NOT NULL>>
+  description : TEXT
+  price : NUMERIC(10,2) <<NOT NULL>>
+  category_id : BIGINT <<FK, NOT NULL>>
+  supplier_id : BIGINT <<FK, NOT NULL>>
+  expiry_date : DATE <<NOT NULL>>
+  dosage : VARCHAR(100)
+  manufacturer : VARCHAR(255)
+  created_at : TIMESTAMP <<NOT NULL>>
+  updated_at : TIMESTAMP <<NOT NULL>>
+  active : BOOLEAN <<NOT NULL, DEFAULT TRUE>>
+  --
+  idx_drug_name(name)
+  idx_drug_category(category_id)
+  idx_drug_expiry(expiry_date)
+}
+
+entity "pharmacies" as pharmacies {
+  * id : BIGSERIAL <<PK>>
+  --
+  name : VARCHAR(255) <<UNIQUE, NOT NULL>>
+  address : VARCHAR(500) <<NOT NULL>>
+  city : VARCHAR(100) <<NOT NULL>>
+  phone : VARCHAR(20)
+  email : VARCHAR(255)
+  latitude : DOUBLE PRECISION
+  longitude : DOUBLE PRECISION
+  created_at : TIMESTAMP <<NOT NULL>>
+  updated_at : TIMESTAMP <<NOT NULL>>
+  active : BOOLEAN <<NOT NULL, DEFAULT TRUE>>
+  --
+  idx_pharmacy_city(city)
+}
+
+entity "pharmacy_inventory" as pharmacy_inventory {
+  * id : BIGSERIAL <<PK>>
+  --
+  pharmacy_id : BIGINT <<FK, NOT NULL>>
+  drug_id : BIGINT <<FK, NOT NULL>>
+  quantity : INTEGER <<NOT NULL>>
+  min_threshold : INTEGER <<NOT NULL, DEFAULT 10>>
+  max_threshold : INTEGER <<NOT NULL, DEFAULT 1000>>
+  last_updated : TIMESTAMP <<NOT NULL>>
+  created_at : TIMESTAMP <<NOT NULL>>
+  --
+  UNIQUE(pharmacy_id, drug_id)
+  idx_inventory_pharmacy(pharmacy_id)
+  idx_inventory_drug(drug_id)
+  idx_inventory_quantity(quantity)
+}
+
+entity "orders" as orders {
+  * id : BIGSERIAL <<PK>>
+  --
+  user_id : BIGINT <<FK, NOT NULL>>
+  order_date : TIMESTAMP <<NOT NULL>>
+  status : VARCHAR(50) <<NOT NULL>>
+  total_price : NUMERIC(12,2) <<NOT NULL>>
+  notes : TEXT
+  created_at : TIMESTAMP <<NOT NULL>>
+  updated_at : TIMESTAMP <<NOT NULL>>
+  --
+  idx_order_user(user_id)
+  idx_order_status(status)
+  idx_order_date(order_date)
+}
+
+entity "order_items" as order_items {
+  * id : BIGSERIAL <<PK>>
+  --
+  order_id : BIGINT <<FK, NOT NULL>>
+  drug_id : BIGINT <<FK, NOT NULL>>
+  quantity : INTEGER <<NOT NULL>>
+  unit_price : NUMERIC(10,2) <<NOT NULL>>
+  total_price : NUMERIC(12,2) <<NOT NULL>>
+  created_at : TIMESTAMP <<NOT NULL>>
+  --
+  idx_order_item_order(order_id)
+  idx_order_item_drug(drug_id)
+}
+
+entity "audit_logs" as audit_logs {
+  * id : BIGSERIAL <<PK>>
+  --
+  user_id : BIGINT <<NOT NULL>>
+  action : VARCHAR(100) <<NOT NULL>>
+  entity_type : VARCHAR(100) <<NOT NULL>>
+  entity_id : BIGINT <<NOT NULL>>
+  details : TEXT
+  ip_address : VARCHAR(45)
+  timestamp : TIMESTAMP <<NOT NULL>>
+  --
+  idx_audit_user(user_id)
+  idx_audit_timestamp(timestamp)
+  idx_audit_entity(entity_type)
+}
+
+entity "notifications" as notifications {
+  * id : BIGSERIAL <<PK>>
+  --
+  message_type : VARCHAR(50) <<NOT NULL>>
+  content : TEXT <<NOT NULL>>
+  severity : VARCHAR(20) <<NOT NULL>>
+  source_user_id : BIGINT
+  target_user_id : BIGINT
+  drug_id : BIGINT
+  pharmacy_id : BIGINT
+  order_id : BIGINT
+  read_status : BOOLEAN <<NOT NULL, DEFAULT FALSE>>
+  created_at : TIMESTAMP <<NOT NULL>>
+  updated_at : TIMESTAMP <<NOT NULL>>
+  read_at : TIMESTAMP
+  metadata : TEXT
+  --
+  idx_notification_target_user(target_user_id)
+  idx_notification_created_at(created_at)
+  idx_notification_read_status(read_status)
+  idx_notification_type(message_type)
+  idx_notification_severity(severity)
+  idx_notification_drug(drug_id)
+  idx_notification_pharmacy(pharmacy_id)
+  idx_notification_order(order_id)
+  idx_notification_source_user(source_user_id)
+}
+
+entity "supplier_orders" as supplier_orders {
+  * id : BIGSERIAL <<PK>>
+  --
+  supplier_id : BIGINT <<FK, NOT NULL>>
+  pharmacy_id : BIGINT <<FK, NOT NULL>>
+  drug_id : BIGINT <<FK, NOT NULL>>
+  quantity : INTEGER <<NOT NULL>>
+  unit_price : NUMERIC(10,2) <<NOT NULL>>
+  total_price : NUMERIC(12,2) <<NOT NULL>>
+  order_date : TIMESTAMP <<NOT NULL>>
+  expected_delivery_date : TIMESTAMP
+  actual_delivery_date : TIMESTAMP
+  status : VARCHAR(50) <<NOT NULL, DEFAULT 'PENDING'>>
+  order_type : VARCHAR(50) <<NOT NULL, DEFAULT 'MANUAL'>>
+  notes : TEXT
+  tracking_number : VARCHAR(255)
+  created_at : TIMESTAMP <<NOT NULL>>
+  updated_at : TIMESTAMP <<NOT NULL>>
+  --
+  idx_supplier_order_status_type(status, order_type)
+  idx_supplier_order_pharmacy(pharmacy_id)
+  idx_supplier_order_supplier(supplier_id)
+  idx_supplier_order_drug(drug_id)
+  idx_supplier_order_created(created_at)
+  idx_supplier_order_status(status)
+  idx_supplier_order_date_range(order_date, pharmacy_id)
+  idx_supplier_order_tracking(tracking_number)
+}
+
+entity "reorder_points" as reorder_points {
+  * id : BIGSERIAL <<PK>>
+  --
+  pharmacy_id : BIGINT <<FK, NOT NULL>>
+  drug_id : BIGINT <<FK, NOT NULL>>
+  supplier_id : BIGINT <<FK, NOT NULL>>
+  reorder_quantity : INTEGER <<NOT NULL>>
+  preferred_order_quantity : INTEGER <<NOT NULL>>
+  lead_time_days : INTEGER <<NOT NULL, DEFAULT 3>>
+  is_active : BOOLEAN <<NOT NULL, DEFAULT TRUE>>
+  last_auto_order_date : TIMESTAMP
+  created_at : TIMESTAMP <<NOT NULL>>
+  updated_at : TIMESTAMP <<NOT NULL>>
+  --
+  uk_reorder_point_unique(pharmacy_id, drug_id, supplier_id)
+  idx_reorder_point_drug_supplier(drug_id, supplier_id)
+  idx_reorder_point_active(is_active)
+  idx_reorder_point_pharmacy(pharmacy_id)
+  idx_reorder_point_drug(drug_id)
+  idx_reorder_point_last_order(last_auto_order_date)
+  idx_reorder_point_pharmacy_drug(pharmacy_id, drug_id)
+}
+
+drug_categories ||--o{ drugs
+suppliers ||--o{ drugs
+pharmacies ||--o{ pharmacy_inventory
+drugs ||--o{ pharmacy_inventory
+users ||--o{ orders
+orders ||--|{ order_items
+drugs ||--o{ order_items
+pharmacies ||--o{ reorder_points
+drugs ||--o{ reorder_points
+suppliers ||--o{ reorder_points
+suppliers ||--o{ supplier_orders
+pharmacies ||--o{ supplier_orders
+drugs ||--o{ supplier_orders
+users ||--o{ notifications
+
+note bottom of users
+  Основано на Flyway-миграциях:
+  V1.0, V1.3, V1.5, V1.6
+end note
+
+@enduml

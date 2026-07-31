@@ -1,0 +1,55 @@
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.env
+client_id.txt
+email_*.txt
+oauth2_*.txt
+temp_lines*.txt
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.temp
+.cache/
+tmp/
+temp/
+
+# Frontend
+pharmacy-frontend/node_modules/
+pharmacy-frontend/dist/
+pharmacy-frontend/dist-ssr/
+pharmacy-frontend/coverage/
+pharmacy-frontend/.vite/
+pharmacy-frontend/*.local
+
+# Backend / Java
+pharmacy-backend/target/
+pharmacy-backend/build/
+pharmacy-backend/.classpath
+pharmacy-backend/.project
+pharmacy-backend/.settings/
+pharmacy-backend/.factorypath
+pharmacy-backend/.scannerwork/
+
+# Databases and local data
+*.db
+*.sqlite
+*.sqlite3
+
+# Test and coverage artifacts
+coverage/
+*.lcov
+jacoco.exec

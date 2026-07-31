@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expiry Warning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #f57c00 0%, #e65100 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 30px;
+        }
+        .warning-box {
+            background-color: #ffe0b2;
+            border-left: 4px solid #f57c00;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .warning-title {
+            color: #e65100;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .warning-message {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .drug-details {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+        .detail-value {
+            color: #f57c00;
+            font-weight: 700;
+        }
+        .days-critical {
+            color: #d32f2f;
+            font-weight: 700;
+        }
+        .recommendation {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .recommendation h3 {
+            color: #e65100;
+            margin-bottom: 10px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .recommendation ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .recommendation li {
+            padding: 8px 0 8px 20px;
+            color: #333;
+            font-size: 13px;
+            position: relative;
+            line-height: 1.6;
+        }
+        .recommendation li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #ff9800;
+            font-weight: 700;
+        }
+        .button-group {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 10px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .btn-action {
+            background-color: #f57c00;
+            color: white;
+        }
+        .btn-action:hover {
+            background-color: #e65100;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 124, 0, 0.4);
+        }
+        .btn-secondary {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background-color: #d0d0d0;
+        }
+        .disposal-info {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .disposal-info strong {
+            display: block;
+            color: #2e7d32;
+            margin-bottom: 8px;
+        }
+        .footer {
+            background-color: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            color: #999;
+        }
+        .footer a {
+            color: #f57c00;
+            text-decoration: none;
+        }
+        .countdown {
+            text-align: center;
+            padding: 20px;
+            background-color: #fff8e1;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        .countdown-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: #f57c00;
+        }
+        .countdown-text {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Expiry Warning</h1>
+            <p>Action Required - Drug Expiring Soon</p>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <p style="margin-bottom: 15px;">Hello <strong th:text="${pharmacyName}">Pharmacy Name</strong>,</p>
+
+            <!-- Warning Box -->
+            <div class="warning-box">
+                <div class="warning-title">⏰ Expiry Date Approaching</div>
+                <div class="warning-message">
+                    The drug <strong th:text="${drugName}">Product Name</strong> will expire on <strong th:text="${expiryDate}">Jun 15, 2024</strong>. Immediate action is required.
+                </div>
+            </div>
+
+            <!-- Countdown -->
+            <div class="countdown">
+                <div class="countdown-number" th:text="${daysRemaining}">15</div>
+                <div class="countdown-text">Days remaining before expiry</div>
+            </div>
+
+            <!-- Drug Details -->
+            <div class="drug-details">
+                <div class="detail-row">
+                    <span class="detail-label">Drug Name:</span>
+                    <span class="detail-value" th:text="${drugName}">Paracetamol 500mg</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Expiry Date:</span>
+                    <span class="detail-value" th:text="${expiryDate}">Jun 15, 2024</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Days Remaining:</span>
+                    <span th:if="${daysRemaining} <= 7" class="detail-value days-critical" th:text="${daysRemaining}">5 days</span>
+                    <span th:if="${daysRemaining} > 7" class="detail-value" th:text="${daysRemaining}">15 days</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value">Expiring Soon</span>
+                </div>
+            </div>
+
+            <!-- Recommendation -->
+            <div class="recommendation">
+                <h3>📋 Recommended Actions</h3>
+                <ul>
+                    <li>Mark as expiring in your system</li>
+                    <li>Remove from active shelves</li>
+                    <li>Do not dispense to customers</li>
+                    <li>Prepare for disposal according to regulations</li>
+                    <li>Update inventory records</li>
+                </ul>
+            </div>
+
+            <!-- Disposal Info -->
+            <div class="disposal-info">
+                <strong>♻️ Disposal Reminder</strong>
+                Expired medications must be disposed of according to local pharmaceutical disposal regulations. Never discard in regular trash or down the drain. Contact your local pharmacy disposal center for guidelines.
+            </div>
+
+            <!-- Action Button -->
+            <div class="button-group">
+                <a href="http://localhost:3000/inventory" class="btn btn-action">Update Inventory</a>
+                <a href="#" class="btn btn-secondary">View Guidelines</a>
+            </div>
+
+            <!-- Compliance Notice -->
+            <div style="background-color: #e3f2fd; border-left: 4px solid #1976d2; padding: 15px; margin-top: 20px; border-radius: 4px; font-size: 13px;">
+                <p style="margin: 0;">
+                    <strong>Compliance:</strong> Dispensing expired medications may violate pharmacy regulations and put patients at risk. Ensure all expired stock is removed from circulation immediately.
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>This is an automated alert from your pharmacy management system.</p>
+            <p th:text="'© ' + ${currentYear} + ' ' + ${pharmacyName} + '. All rights reserved.'" style="margin: 10px 0;">© 2024 Pharmacy Management System. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

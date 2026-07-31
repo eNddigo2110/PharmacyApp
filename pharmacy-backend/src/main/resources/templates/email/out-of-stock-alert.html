@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Out of Stock Alert</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .critical-alert {
+            background-color: #ffebee;
+            border-left: 4px solid #d32f2f;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .alert-title {
+            color: #b71c1c;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .alert-message {
+            color: #d32f2f;
+            font-size: 14px;
+            line-height: 1.8;
+            font-weight: 600;
+        }
+        .content {
+            padding: 30px;
+        }
+        .drug-details {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+        .detail-value {
+            color: #d32f2f;
+            font-weight: 700;
+        }
+        .action-required {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .action-required h3 {
+            color: #e65100;
+            margin-bottom: 10px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .action-list {
+            list-style: none;
+            margin: 0;
+        }
+        .action-list li {
+            padding: 8px 0;
+            color: #333;
+            font-size: 13px;
+            border-bottom: 1px solid #ffe0b2;
+        }
+        .action-list li:before {
+            content: "→ ";
+            color: #ff9800;
+            font-weight: 700;
+            margin-right: 5px;
+        }
+        .action-list li:last-child {
+            border-bottom: none;
+        }
+        .supplier-info {
+            background-color: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .supplier-info strong {
+            display: block;
+            color: #0d47a1;
+            margin-bottom: 8px;
+        }
+        .button-group {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 10px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .btn-urgent {
+            background-color: #d32f2f;
+            color: white;
+        }
+        .btn-urgent:hover {
+            background-color: #b71c1c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(211, 47, 47, 0.4);
+        }
+        .btn-secondary {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background-color: #d0d0d0;
+        }
+        .footer {
+            background-color: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            color: #999;
+        }
+        .footer a {
+            color: #d32f2f;
+            text-decoration: none;
+        }
+        .critical-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="critical-icon">🚨</div>
+            <h1>OUT OF STOCK ALERT</h1>
+            <p>Immediate action required</p>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <p style="margin-bottom: 15px;">Hello <strong th:text="${pharmacyName}">Pharmacy Name</strong>,</p>
+
+            <!-- Critical Alert -->
+            <div class="critical-alert">
+                <div class="alert-title">CRITICAL: Item Out of Stock</div>
+                <div class="alert-message">
+                    The drug <strong th:text="${drugName}">Product Name</strong> is currently OUT OF STOCK and is unavailable for dispensing.
+                </div>
+            </div>
+
+            <!-- Drug Details -->
+            <div class="drug-details">
+                <div class="detail-row">
+                    <span class="detail-label">Drug Name:</span>
+                    <span class="detail-value" th:text="${drugName}">Paracetamol 500mg</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Drug Code:</span>
+                    <span class="detail-value" th:text="${drugCode}">PAR-500-001</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value">OUT OF STOCK</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Supplier:</span>
+                    <span class="detail-value" th:text="${supplier}">Supplier Name</span>
+                </div>
+            </div>
+
+            <!-- Action Required -->
+            <div class="action-required">
+                <h3>⚡ Urgent Actions Required</h3>
+                <ul class="action-list">
+                    <li>Contact supplier immediately for emergency stock</li>
+                    <li>Check shelf and storage areas for remaining stock</li>
+                    <li>Notify affected patients/prescribers of unavailability</li>
+                    <li>Place emergency order with alternative supplier if needed</li>
+                    <li>Update inventory system status</li>
+                </ul>
+            </div>
+
+            <!-- Supplier Information -->
+            <div class="supplier-info">
+                <strong>📞 Supplier Contact:</strong>
+                <span th:text="${supplier}">Supplier Name</span>
+                <br>
+                <small style="color: #666;">Consider calling your supplier for emergency stock availability and expedited delivery.</small>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="button-group">
+                <a href="#" class="btn btn-urgent">Order Emergency Stock</a>
+                <a href="http://localhost:3000/inventory" class="btn btn-secondary">View Inventory</a>
+            </div>
+
+            <!-- Impact Notice -->
+            <div style="background-color: #fce4ec; border-left: 4px solid #c2185b; padding: 15px; margin-top: 20px; border-radius: 4px; font-size: 13px;">
+                <p style="margin: 0; color: #880e4f;">
+                    <strong>Impact:</strong> Customers will not be able to purchase this item. Please resolve this as soon as possible to minimize business impact.
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>This is a critical automated alert from your pharmacy management system.</p>
+            <p th:text="'© ' + ${currentYear} + ' ' + ${pharmacyName} + '. All rights reserved.'" style="margin: 10px 0;">© 2024 Pharmacy Management System. All rights reserved.</p>
+            <p>
+                <strong>Need support?</strong> <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}">support@pharmacy.com</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

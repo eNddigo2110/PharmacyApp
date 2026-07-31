@@ -1,0 +1,153 @@
+@startuml PharmacyApp_ConceptualDataModel
+!theme plain
+
+entity "👤 User" as User {
+    *id : UUID <<PK>>
+    --
+    email : String
+    name : String
+    roles : ENUM[admin, pharmacist, warehouse_manager, customer]
+    status : ENUM[ACTIVE, SUSPENDED, PENDING]
+    lastLoginAt : Timestamp
+    createdAt : Timestamp
+    updatedAt : Timestamp
+}
+
+entity "🛒 Cart" as Cart {
+    *id : UUID <<PK>>
+    --
+    userId : UUID <<FK>>
+    total : BigDecimal
+    itemCount : Integer
+    createdAt : Timestamp
+    updatedAt : Timestamp
+}
+
+entity "📦 Order" as Order {
+    *id : UUID <<PK>>
+    --
+    userId : UUID <<FK>>
+    status : ENUM[PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED]
+    total : BigDecimal
+    deliveryAddress : String
+    createdAt : Timestamp
+    updatedAt : Timestamp
+}
+
+entity "💊 Medicine" as Medicine {
+    *id : UUID <<PK>>
+    --
+    name : String
+    category : String
+    price : BigDecimal
+    stock : Integer
+    minThreshold : Integer
+    maxThreshold : Integer
+    expiryDate : Date
+    description : Text
+    createdAt : Timestamp
+    updatedAt : Timestamp
+}
+
+entity "🧾 OrderItem" as OrderItem {
+    *id : UUID <<PK>>
+    --
+    orderId : UUID <<FK>>
+    medicineId : UUID <<FK>>
+    quantity : Integer
+    price : BigDecimal
+    subtotal : BigDecimal
+}
+
+entity "💰 Sale" as Sale {
+    *id : UUID <<PK>>
+    --
+    orderId : UUID <<FK>>
+    totalAmount : BigDecimal
+    saleDate : Timestamp
+    paymentMethod : String
+    status : String
+}
+
+entity "📋 CartItem" as CartItem {
+    *id : UUID <<PK>>
+    --
+    cartId : UUID <<FK>>
+    medicineId : UUID <<FK>>
+    quantity : Integer
+    price : BigDecimal
+}
+
+entity "🏥 Supplier" as Supplier {
+    *id : UUID <<PK>>
+    --
+    name : String
+    phone : String
+    email : String
+    address : String
+    apiEndpoint : String
+    createdAt : Timestamp
+}
+
+entity "📦 SupplierOrder" as SupplierOrder {
+    *id : UUID <<PK>>
+    --
+    supplierId : UUID <<FK>>
+    medicineId : UUID <<FK>>
+    quantity : Integer
+    status : ENUM[PENDING, CONFIRMED, DELIVERED]
+    createdAt : Timestamp
+}
+
+entity "📝 Inventory" as Inventory {
+    *id : UUID <<PK>>
+    --
+    medicineId : UUID <<FK>>
+    quantity : Integer
+    lastRestockDate : Timestamp
+    status : ENUM[NORMAL, LOW_STOCK, OVER_STOCK]
+}
+
+entity "🔔 Notification" as Notification {
+    *id : UUID <<PK>>
+    --
+    userId : UUID <<FK>>
+    type : ENUM[ALERT, WARNING, INFO, CRITICAL]
+    title : String
+    message : Text
+    isRead : Boolean
+    createdAt : Timestamp
+}
+
+entity "📊 AuditLog" as AuditLog {
+    *id : UUID <<PK>>
+    --
+    userId : UUID <<FK>>
+    action : ENUM[CREATE, UPDATE, DELETE, READ]
+    entityType : String
+    entityId : UUID
+    changes : JSON
+    ipAddress : String
+    timestamp : Timestamp
+}
+
+' Связи между сущностями
+
+User ||--o{ Cart : owns
+User ||--o{ Order : places
+User ||--o{ Notification : receives
+User ||--o{ AuditLog : performs
+
+Cart ||--o{ CartItem : contains
+CartItem }o--|| Medicine : has
+
+Order ||--o{ OrderItem : contains
+OrderItem }o--|| Medicine : includes
+Order ||--|| Sale : results_in
+
+Medicine ||--o{ Inventory : tracked_by
+Medicine ||--o{ SupplierOrder : ordered_from
+
+Supplier ||--o{ SupplierOrder : provides
+
+@enduml

@@ -1,0 +1,112 @@
+@startuml Фармацевтическая_Система_Прецеденты
+
+left to right direction
+
+skinparam packageBackgroundColor transparent
+skinparam packageBorderColor transparent
+skinparam actorBackgroundColor #C8E6C9
+skinparam usecaseBackgroundColor #FFF9C4
+skinparam defaultFontSize 11
+
+' ============= УГЛЫ: АКТЁРЫ =============
+
+package "   " as TopLeft {
+  actor "👤 Администратор" as Admin
+}
+
+package "   " as TopRight {
+  actor "🛒 Клиент" as Customer
+}
+
+package "   " as BottomLeft {
+  actor "💊 Фармацевт" as Pharmacist
+}
+
+package "   " as BottomRight {
+  actor "📦 Менеджер\nскладов" as WarehouseManager
+}
+
+' ============= ЦЕНТР: USE CASES =============
+
+package "🔐 Аутентификация" {
+  (UC1: Google\nOAuth) as UC1
+  (UC15: GitHub\nOAuth) as UC15
+}
+
+package "📋 Каталог" {
+  (UC2: Просмотр\nкаталога) as UC2
+  (UC3: Поиск и\nфильтрация) as UC3
+}
+
+package "📊 Инвентарь" {
+  (UC4: Отслеживание\nзапасов) as UC4
+  (UC7: Управление\nинвентарем) as UC7
+  (UC8: Авто\nпереупорядочение) as UC8
+  (UC9: Уведомления\nоб истечении) as UC9
+  (UC10: Отчеты\nинвентаря) as UC10
+}
+
+package "🛒 Заказы" {
+  (UC5: История\nзаказов) as UC5
+  (UC6: Управление\nзаказами) as UC6
+}
+
+package "🤝 Поставщики" {
+  (UC11: Управление\nпоставщиками) as UC11
+}
+
+package "👥 Администрирование" {
+  (UC12: Управление\nпользователями) as UC12
+  (UC13: Аудит и\nлогирование) as UC13
+}
+
+package "📈 Аналитика" {
+  (UC14: Аналитика\nпродаж) as UC14
+}
+
+' ============= СВЯЗИ АДМИНИСТРАТОРА (верхний левый угол) =============
+Admin --> UC1
+Admin --> UC15
+Admin --> UC2
+Admin --> UC3
+Admin --> UC4
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+Admin --> UC5
+Admin --> UC6
+Admin --> UC11
+Admin --> UC12
+Admin --> UC13
+Admin --> UC14
+
+' ============= СВЯЗИ КЛИЕНТА (верхний правый угол) =============
+Customer --> UC1
+Customer --> UC15
+Customer --> UC2
+Customer --> UC3
+Customer --> UC4
+Customer --> UC5
+Customer --> UC6
+
+' ============= СВЯЗИ ФАРМАЦЕВТА (нижний левый угол) =============
+Pharmacist --> UC1
+Pharmacist --> UC15
+Pharmacist --> UC2
+Pharmacist --> UC3
+Pharmacist --> UC4
+Pharmacist --> UC5
+Pharmacist --> UC6
+Pharmacist --> UC10
+Pharmacist --> UC14
+
+' ============= СВЯЗИ МЕНЕДЖЕРА СКЛАДОВ (нижний правый угол) =============
+WarehouseManager --> UC1
+WarehouseManager --> UC15
+WarehouseManager --> UC4
+WarehouseManager --> UC7
+WarehouseManager --> UC8
+WarehouseManager --> UC11
+
+@enduml

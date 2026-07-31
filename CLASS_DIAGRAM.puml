@@ -1,0 +1,228 @@
+@startuml
+!theme plain
+title Диаграмма классов аптечной информационной системы
+
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Controllers" {
+  class AuthController
+  class DrugController
+  class InventoryController
+  class OrderController
+  class SupplierController
+  class AnalyticsController
+  class NotificationController
+}
+
+package "Services" {
+  class DrugService {
+    + createDrug(request)
+    + getAllDrugs()
+    + searchDrugs(term)
+    + searchAndFilter(...)
+  }
+
+  class InventoryService {
+    + createInventory(request)
+    + getInventoryByPharmacy(pharmacyId)
+    + updateQuantity(inventoryId, quantity)
+    + generateReport()
+    + getInventoryStatus()
+  }
+
+  class OrderService {
+    + createOrder(userId, request)
+    + getOrderById(id)
+    + getUserOrders(userId)
+    + updateOrderStatus(orderId, status)
+    + addItemToOrder(orderId, drugId, quantity)
+  }
+
+  class SupplierService {
+    + createSupplier(...)
+    + updateSupplier(...)
+    + getAllSuppliers()
+    + deleteSupplier(id)
+  }
+
+  class AnalyticsService {
+    + getInventoryReport()
+    + getSalesByDay(from, to)
+    + getTopSellingDrugs(limit)
+    + getRevenueStats()
+  }
+
+  class NotificationService {
+    + sendInventoryAlert(...)
+    + sendOrderStatusUpdate(...)
+    + sendAdminNotification(...)
+    + getUnreadNotifications(userId)
+    + markAsRead(notificationId)
+  }
+
+  class AutoReorderService {
+    + checkAndCreateOrders()
+    + confirmOrder(orderId)
+    + cancelOrder(orderId, reason)
+  }
+}
+
+package "Repositories" {
+  interface DrugRepository
+  interface InventoryRepository
+  interface OrderRepository
+  interface OrderItemRepository
+  interface UserRepository
+  interface SupplierRepository
+  interface NotificationRepository
+  interface PharmacyRepository
+}
+
+package "Domain Entities" {
+  class User {
+    -id : Long
+    -email : String
+    -firstname : String
+    -lastname : String
+    -passwordHash : String
+    -role : UserRole
+    -status : UserStatus
+    -active : Boolean
+  }
+
+  class Pharmacy {
+    -id : Long
+    -name : String
+    -address : String
+    -city : String
+    -phone : String
+    -email : String
+    -active : Boolean
+  }
+
+  class DrugCategory {
+    -id : Long
+    -name : String
+    -description : String
+  }
+
+  class Supplier {
+    -id : Long
+    -name : String
+    -contactEmail : String
+    -phone : String
+    -apiEndpoint : String
+    -active : Boolean
+  }
+
+  class Drug {
+    -id : Long
+    -name : String
+    -description : String
+    -price : BigDecimal
+    -expiryDate : LocalDate
+    -dosage : String
+    -manufacturer : String
+    -active : Boolean
+  }
+
+  class Inventory {
+    -id : Long
+    -quantity : Integer
+    -minThreshold : Integer
+    -maxThreshold : Integer
+    -lastUpdated : LocalDateTime
+    +isLowStock() : Boolean
+    +isNearExpiry() : Boolean
+  }
+
+  class Order {
+    -id : Long
+    -orderDate : LocalDateTime
+    -status : OrderStatus
+    -totalPrice : BigDecimal
+    -notes : String
+  }
+
+  class OrderItem {
+    -id : Long
+    -quantity : Integer
+    -unitPrice : BigDecimal
+    -totalPrice : BigDecimal
+  }
+
+  class Notification {
+    -id : Long
+    -messageType : String
+    -content : String
+    -severity : String
+    -readStatus : Boolean
+  }
+
+  class AuditLog {
+    -id : Long
+    -userId : Long
+    -action : String
+    -entityType : String
+    -entityId : Long
+    -timestamp : LocalDateTime
+  }
+
+  class ReorderPoint {
+    -id : Long
+    -reorderQuantity : Integer
+    -preferredOrderQuantity : Integer
+    -leadTimeDays : Integer
+    -isActive : Boolean
+    +canAutoOrder() : boolean
+  }
+
+  class SupplierOrder {
+    -id : Long
+    -quantity : Integer
+    -unitPrice : BigDecimal
+    -totalPrice : BigDecimal
+    -orderDate : LocalDateTime
+    -status : SupplierOrderStatus
+    -orderType : OrderType
+  }
+}
+
+DrugController --> DrugService
+InventoryController --> InventoryService
+OrderController --> OrderService
+SupplierController --> SupplierService
+AnalyticsController --> AnalyticsService
+NotificationController --> NotificationService
+
+DrugService --> DrugRepository
+InventoryService --> InventoryRepository
+InventoryService --> PharmacyRepository
+InventoryService --> DrugRepository
+OrderService --> OrderRepository
+OrderService --> OrderItemRepository
+OrderService --> UserRepository
+OrderService --> DrugRepository
+OrderService --> InventoryRepository
+SupplierService --> SupplierRepository
+NotificationService --> NotificationRepository
+AutoReorderService --> PharmacyRepository
+
+User "1" --> "0..*" Order : places
+Order "1" *-- "1..*" OrderItem : contains
+OrderItem "*" --> "1" Drug : refers to
+Drug "*" --> "1" DrugCategory : belongs to
+Drug "*" --> "1" Supplier : supplied by
+Inventory "*" --> "1" Pharmacy : stored in
+Inventory "*" --> "1" Drug : tracks
+ReorderPoint "*" --> "1" Pharmacy
+ReorderPoint "*" --> "1" Drug
+ReorderPoint "*" --> "1" Supplier
+SupplierOrder "*" --> "1" Supplier
+SupplierOrder "*" --> "1" Pharmacy
+SupplierOrder "*" --> "1" Drug
+Notification "*" --> "0..1" User : target
+
+@enduml
